@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compileOnSave": false,
+  "files": [],
+  "references": [
+    {
+      "path": "./apps/users"
+    },
+    {
+      "path": "./apps/posts"
+    },
+    {
+      "path": "./apps/file-storage"
+    },
+    {
+      "path": "./apps/notify"
+    },
+    {
+      "path": "./apps/api-gateway"
+    }
+  ]
+}
