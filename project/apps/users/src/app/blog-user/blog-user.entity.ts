@@ -1,5 +1,5 @@
-import { AuthUser } from '@project/types';
 import { compare, genSalt, hash } from 'bcrypt';
+import { AuthUser } from '@project/types';
 
 const SALT_ROUNDS = 10;
 
@@ -10,14 +10,9 @@ export class BlogUserEntity implements AuthUser {
   public avatar?: string;
   public passwordHash: string;
   public createdAt?: Date;
-  public postsCount?: number;
-  public subscribersCount?: number;
 
-  constructor(user?: AuthUser) {
-    if (!user) {
-      return;
-    }
-    this.fillEntity(user);
+  constructor(user: AuthUser) {
+    this.populate(user);
   }
 
   public toPOJO() {
@@ -28,20 +23,16 @@ export class BlogUserEntity implements AuthUser {
       avatar: this.avatar,
       passwordHash: this.passwordHash,
       createdAt: this.createdAt,
-      postsCount: this.postsCount,
-      subscribersCount: this.subscribersCount,
     };
   }
 
-  public fillEntity(user: AuthUser): void {
-    this.id = user.id;
-    this.email = user.email;
-    this.name = user.name;
-    this.avatar = user.avatar;
-    this.passwordHash = user.passwordHash;
-    this.createdAt = user.createdAt ?? new Date();
-    this.postsCount = user.postsCount ?? 0;
-    this.subscribersCount = user.subscribersCount ?? 0;
+  public populate(data: AuthUser): void {
+    this.id = data._id ? data._id.toString() : data.id;
+    this.email = data.email;
+    this.name = data.name;
+    this.avatar = data.avatar;
+    this.passwordHash = data.passwordHash;
+    this.createdAt = data.createdAt;
   }
 
   public async setPassword(password: string): Promise<BlogUserEntity> {
@@ -53,4 +44,9 @@ export class BlogUserEntity implements AuthUser {
   public async comparePassword(password: string): Promise<boolean> {
     return compare(password, this.passwordHash);
   }
+
+  static fromObject(data: AuthUser): BlogUserEntity {
+    return new BlogUserEntity(data);
+  }
 }
+

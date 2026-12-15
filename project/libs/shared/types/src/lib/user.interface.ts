@@ -1,11 +1,10 @@
 export interface User {
   id?: string;
+  _id?: unknown;
   email: string;
   name: string;
   avatar?: string;
   createdAt?: Date;
-  postsCount?: number;
-  subscribersCount?: number;
 }
 
 export interface AuthUser extends User {

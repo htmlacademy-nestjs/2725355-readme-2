@@ -2,31 +2,39 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
 
 export class UserRdo {
-  @ApiProperty({ description: 'Уникальный ID пользователя', example: 'd9b2d63d-a233-4123-847a-7c35d9a18725' })
+  @ApiProperty({
+    description: 'Уникальный идентификатор пользователя',
+    example: '658170cbb954e9f5b905ccf4',
+  })
   @Expose()
   public id: string;
 
-  @ApiProperty({ description: 'Email пользователя', example: 'user@example.com' })
+  @ApiProperty({
+    description: 'Email пользователя',
+    example: 'user@example.com',
+  })
   @Expose()
   public email: string;
 
-  @ApiProperty({ description: 'Имя пользователя', example: 'Иван Иванов' })
+  @ApiProperty({
+    description: 'Имя и фамилия пользователя',
+    example: 'Иван Иванов',
+  })
   @Expose()
   public name: string;
 
-  @ApiProperty({ description: 'Аватар пользователя', required: false })
+  @ApiProperty({
+    description: 'Аватар пользователя',
+    example: '/images/avatar.png',
+    required: false,
+  })
   @Expose()
   public avatar?: string;
 
-  @ApiProperty({ description: 'Дата регистрации' })
+  @ApiProperty({
+    description: 'Дата регистрации пользователя',
+    example: '2026-12-15T00:00:00.000Z',
+  })
   @Expose()
   public createdAt: Date;
-
-  @ApiProperty({ description: 'Количество публикаций', example: 0 })
-  @Expose()
-  public postsCount: number;
-
-  @ApiProperty({ description: 'Количество подписчиков', example: 0 })
-  @Expose()
-  public subscribersCount: number;
 }

@@ -1,12 +1,19 @@
-import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { BlogUserRepository } from '../blog-user/blog-user.repository';
 import { BlogUserEntity } from '../blog-user/blog-user.entity';
-import { BlogUserMemoryRepository } from '../blog-user/blog-user.repository';
 import { CreateUserDto } from './dto/create-user.dto';
 import { LoginUserDto } from './dto/login-user.dto';
 
 @Injectable()
 export class AuthenticationService {
-  constructor(private readonly blogUserRepository: BlogUserMemoryRepository) {}
+  constructor(
+    private readonly blogUserRepository: BlogUserRepository,
+  ) {}
 
   public async register(dto: CreateUserDto): Promise<BlogUserEntity> {
     const { email, name, password, avatar } = dto;
@@ -31,11 +38,10 @@ export class AuthenticationService {
     const existUser = await this.blogUserRepository.findByEmail(email);
 
     if (!existUser) {
-      throw new NotFoundException('Пользователь с таким email не найден');
+      throw new NotFoundException('Пользователь не найден');
     }
 
-    const isPasswordCorrect = await existUser.comparePassword(password);
-    if (!isPasswordCorrect) {
+    if (!(await existUser.comparePassword(password))) {
       throw new UnauthorizedException('Неверный пароль');
     }
 
@@ -52,3 +58,4 @@ export class AuthenticationService {
     return existUser;
   }
 }
+

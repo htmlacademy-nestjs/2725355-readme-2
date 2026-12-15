@@ -1,44 +1,29 @@
 import { Injectable } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 import { BlogUserEntity } from './blog-user.entity';
+import { BlogUserModel } from './blog-user.model';
 
 @Injectable()
-export class BlogUserMemoryRepository {
-  private entities = new Map<string, ReturnType<BlogUserEntity['toPOJO']>>();
+export class BlogUserRepository {
+  constructor(
+    @InjectModel(BlogUserModel.name) private readonly blogUserModel: Model<BlogUserModel>
+  ) {}
 
   public async findById(id: string): Promise<BlogUserEntity | null> {
-    const foundUser = this.entities.get(id);
-    if (!foundUser) {
-      return null;
-    }
-    return new BlogUserEntity(foundUser);
+    const document = await this.blogUserModel.findById(id).exec();
+    return document ? BlogUserEntity.fromObject(document.toObject()) : null;
   }
 
   public async findByEmail(email: string): Promise<BlogUserEntity | null> {
-    const entities = Array.from(this.entities.values());
-    const foundUser = entities.find((user) => user.email === email);
-    if (!foundUser) {
-      return null;
-    }
-    return new BlogUserEntity(foundUser);
+    const document = await this.blogUserModel.findOne({ email }).exec();
+    return document ? BlogUserEntity.fromObject(document.toObject()) : null;
   }
 
   public async save(entity:BlogUserEntity): Promise<BlogUserEntity> {
-
-    if (!entity.id) {
-      entity.id = randomUUID();
-    }
-    this.entities.set(entity.id, entity.toPOJO());
+    const newEntity = new this.blogUserModel(entity.toPOJO());
+    await newEntity.save();
+    entity.id = newEntity._id.toString();
     return entity;
-  }
-
-  public async update(id: string, entity: BlogUserEntity): Promise<BlogUserEntity> {
-    entity.id = id;
-    this.entities.set(id, entity.toPOJO());
-    return entity;
-  }
-
-  public async deleteById(id: string): Promise<void> {
-    this.entities.delete(id);
   }
 }
